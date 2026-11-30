@@ -60,7 +60,10 @@ export interface SurchargeCatalog {
   basePrice: number;
   description?: string | null;
   applicableTo?: string | null;
+  billingUnit?: SurchargeBillingUnit;
 }
+
+export type SurchargeBillingUnit = 'FIXED' | 'HOURS' | 'DAYS';
 
 export interface CreateSurchargeOverrideInput {
   clientId: number;
@@ -83,6 +86,10 @@ export interface OperationSurcharge {
   costPrice: number;
   quantity: number;
   totalPrice: number;
+  billingUnit: SurchargeBillingUnit;
+  startedAt?: string | Date | null;
+  endedAt?: string | Date | null;
+  isTimerActive?: boolean;
   observations: string | null;
   isPatioCharge: boolean;
   patioLocationId?: number | null;

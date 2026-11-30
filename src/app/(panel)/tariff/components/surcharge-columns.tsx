@@ -32,6 +32,34 @@ export const getSurchargeColumns = (
     ),
   },
   {
+    id: 'billingUnit',
+    header: 'Modalidad',
+    type: 'text',
+    renderCell: (row) => {
+      const labels = {
+        FIXED: 'Valor Fijo',
+        HOURS: 'Por Horas',
+        DAYS: 'Por Días',
+      } as const;
+      const billingUnit = row.billingUnit ?? 'FIXED';
+      return (
+        <span
+          style={{
+            padding: '4px 8px',
+            borderRadius: 12,
+            background: billingUnit === 'FIXED' ? '#e2e8f0' : '#dbeafe',
+            color: billingUnit === 'FIXED' ? '#475569' : '#1d4ed8',
+            fontSize: '0.8rem',
+            fontWeight: 700,
+            whiteSpace: 'nowrap',
+          }}
+        >
+          {labels[billingUnit]}
+        </span>
+      );
+    },
+  },
+  {
     id: 'applicableTo',
     header: 'Aplica A',
     type: 'text',

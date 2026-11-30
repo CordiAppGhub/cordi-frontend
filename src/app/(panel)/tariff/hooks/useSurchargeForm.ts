@@ -42,6 +42,16 @@ export const useSurchargeForm = (
         ],
       },
       {
+        name: 'billingUnit',
+        label: 'Modalidad de cobro',
+        type: 'select',
+        options: [
+          { value: 'FIXED', label: 'Valor Fijo' },
+          { value: 'HOURS', label: 'Por Horas' },
+          { value: 'DAYS', label: 'Por Días' },
+        ],
+      },
+      {
         name: 'basePrice',
         label: 'Precio base (COP)',
         type: 'number',
@@ -62,10 +72,11 @@ export const useSurchargeForm = (
         code: initialData.code,
         name: initialData.name,
         applicableTo: initialData.applicableTo ?? '',
+        billingUnit: initialData.billingUnit ?? 'FIXED',
         basePrice: initialData.basePrice,
         description: initialData.description ?? '',
       }
-    : {};
+    : { billingUnit: 'FIXED' };
 
   const handleCatalogSubmit = async (formData: Record<string, FormFieldValue>) => {
     setErrors({});
@@ -87,6 +98,7 @@ export const useSurchargeForm = (
           description: validation.data.description,
           applicableTo: validation.data.applicableTo,
           basePrice: validation.data.basePrice,
+          billingUnit: validation.data.billingUnit,
         })
       : await createBaseSurcharge(validation.data);
     setIsSubmitting(false);

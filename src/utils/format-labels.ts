@@ -7,6 +7,7 @@ const evidenceTypeLabels: Record<string, string> = {
   TIRILLA_EIR: 'Tirilla de devolución (EIR)',
   COMODATO: 'Documento de comodato',
   FOTO_CARGUE: 'Foto del cargue del contenedor',
+  LOADING_PHOTO_EVIDENCE: 'Foto del cargue del contenedor',
   EVIDENCIA_CARGA_SUELTA: 'Fotos de la carga: frente, atrás y laterales',
   FOTOS_LLEGADA_CARGA_SUELTA: 'Fotos de la carga al llegar al cliente',
   FOTOS_DESCARGUE_CARGA_SUELTA: 'Fotos del descargue de la carga',
@@ -16,7 +17,12 @@ const evidenceTypeLabels: Record<string, string> = {
   ANOMALY_PHOTO: 'Fotos de anomalías en la mercancía',
   'NÚMERO DE CONTENEDOR': 'Número de contenedor',
   EVIDENCIA_DESCARGUE_CONTENEDOR: 'Evidencia del descargue del contenedor',
-  'SOPORTE DE CIERRE': 'Soporte de cierre',
+  CONTENEDOR_PUERTA: 'Foto de las puertas del contenedor',
+  CONTENEDOR_COSTADO_DERECHO: 'Foto del costado derecho del contenedor',
+  CONTENEDOR_COSTADO_IZQUIERDO: 'Foto del costado izquierdo del contenedor',
+  CONTENEDOR_FRENTE: 'Foto del frente del contenedor',
+  NUMERO_CONTENEDOR: 'Número de contenedor',
+  ENTREGA_CLIENTE: 'Entrega en cliente',
 };
 
 const operationStateLabels: Record<string, string> = {

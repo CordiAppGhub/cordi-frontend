@@ -17,6 +17,7 @@ export const createSurchargeCatalogSchema = z.object({
     (value) => (value === '' || value === null ? undefined : Number(value)),
     z.number().min(0, 'El precio base no puede ser negativo').optional(),
   ),
+  billingUnit: z.enum(['FIXED', 'HOURS', 'DAYS']),
 });
 
 export const createSurchargeOverrideSchema = z.object({

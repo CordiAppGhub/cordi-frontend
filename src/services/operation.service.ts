@@ -97,12 +97,17 @@ export interface DriverExtraReport {
     code: string;
     name: string;
     applicableTo: string | null;
+    billingUnit: "FIXED" | "HOURS" | "DAYS";
   } | null;
   durationHours: number | null;
   description: string;
   evidenceUrl: string | null;
   status: "PENDING" | "APPROVED" | "REJECTED";
   createdAt: string;
+  startedAt?: string;
+  endedAt?: string | null;
+  elapsedUnits?: number | null;
+  elapsedMinutes?: number | null;
   driver: { id: number; name: string | null; cedula: string | null };
   operation: {
     id: number;
@@ -861,6 +866,9 @@ export const operationService = {
       conceptId: string;
       amount: number;
       cost: number;
+      startedAt?: string;
+      endedAt?: string;
+      keepTimerRunning?: boolean;
       isPatioCharge?: boolean;
       patioLocationId?: number;
     },
@@ -868,6 +876,16 @@ export const operationService = {
     const response = await api.post<OperationSurcharge>(
       `/operations/extra-reports/${reportId}/approve`,
       payload,
+    );
+    return response.data;
+  },
+
+  stopSurchargeTimer: async (
+    operationId: number,
+    surchargeId: number,
+  ): Promise<OperationSurcharge> => {
+    const response = await api.patch<OperationSurcharge>(
+      `/operations/${operationId}/surcharges/${surchargeId}/stop-timer`,
     );
     return response.data;
   },

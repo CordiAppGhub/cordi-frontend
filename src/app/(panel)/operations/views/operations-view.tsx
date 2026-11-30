@@ -32,12 +32,13 @@ import { ImportOperationsExcelModal } from '../components/forms/import-operation
 import { PendingDriverExtraReports } from '../components/actions/pending-driver-extra-reports';
 import { useOperationHistoryStore } from '@/store/use-operation-history.store';
 import { useCancelOperation } from '../hooks/use-cancel-operation';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useDeleteOperation } from '../hooks/use-delete-operation';
 import {
   GetOperationsParams,
   operationService,
 } from '@/services/operation.service';
+import { showToast } from '@/utils/alerts';
 
 const financialColumnIds = new Set([
   'fleteACobrar',
@@ -303,6 +304,7 @@ const tabs = [
 ];
 
 export function OperationsView() {
+  const queryClient = useQueryClient();
   const {
     operations,
     queryParams,
@@ -456,6 +458,23 @@ export function OperationsView() {
     user?.role === 'ADMIN' || user?.role === 'JEFE_DE_FLOTA',
     isDeletingOperation,
     user?.role === 'ANALISTA',
+    (operationId, surchargeId) => {
+      void operationService
+        .stopSurchargeTimer(operationId, surchargeId)
+        .then(async () => {
+          await Promise.all([
+            fetchOperations(),
+            queryClient.invalidateQueries({
+              queryKey: ['trafico-client-operations'],
+            }),
+            queryClient.invalidateQueries({ queryKey: ['operations'] }),
+          ]);
+          showToast.success('El reloj se detuvo y el recargo fue liquidado.');
+        })
+        .catch((error: unknown) => {
+          showToast.error(error, 'No se pudo detener el reloj del recargo.');
+        });
+    },
   ).filter((column) =>
     [
       'numeroPedido',

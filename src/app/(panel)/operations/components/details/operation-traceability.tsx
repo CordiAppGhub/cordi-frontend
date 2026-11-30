@@ -26,6 +26,7 @@ import { showConfirm, showToast } from '@/utils/alerts';
 import { tariffService } from '@/services/tariff.service';
 import type { UpdateOperationSurchargeInput } from '@/services/tariff.service';
 import { OperationSurchargeModal } from './operation-surcharge-modal';
+import { LiveSurchargeTimer } from './live-surcharge-timer';
 import { InspectionResult } from './inspection-result';
 import { useAuthStore } from '@/store/use-auth.store';
 import { PendingDriverExtraReports } from '../actions/pending-driver-extra-reports';
@@ -33,6 +34,7 @@ import {
   formatEvidenceStageLabel,
   formatEvidenceTypeLabel,
 } from '@/utils/format-labels';
+import { formatTraceabilityDescription } from '@/utils/location';
 import {
   getFleetConfigurationCode,
   TRAILER_TYPE_LABELS,
@@ -244,6 +246,24 @@ export function OperationTraceability({ operationId }: Props) {
       return true;
     } catch {
       return false;
+    }
+  };
+
+  const stopOperationSurchargeTimer = async (surchargeId: number) => {
+    try {
+      await operationService.stopSurchargeTimer(operationId, surchargeId);
+      await Promise.all([
+        queryClient.invalidateQueries({
+          queryKey: ['trafico-detail', operationId],
+        }),
+        queryClient.invalidateQueries({ queryKey: ['trafico'] }),
+        queryClient.invalidateQueries({
+          queryKey: ['trafico-client-operations'],
+        }),
+      ]);
+      showToast.success('El reloj se detuvo y el recargo fue liquidado.');
+    } catch (error) {
+      showToast.error(error, 'No se pudo detener el reloj del recargo.');
     }
   };
 
@@ -1164,6 +1184,21 @@ export function OperationTraceability({ operationId }: Props) {
                     <p style={{ margin: 0, whiteSpace: 'pre-wrap' }}>
                       {report.description}
                     </p>
+                    {report.status === 'PENDING' &&
+                      report.concept?.billingUnit &&
+                      report.concept.billingUnit !== 'FIXED' &&
+                      report.createdAt && (
+                        <LiveSurchargeTimer
+                          billingUnit={report.concept.billingUnit}
+                          startedAt={report.createdAt}
+                          endedAt={report.endedAt}
+                          isTimerActive={report.endedAt == null}
+                          source="CONDUCTOR"
+                          onValue={() =>
+                            setReviewPendingExtraReportId(report.id)
+                          }
+                        />
+                      )}
                     {report.evidenceUrl && (
                       <a
                         href={report.evidenceUrl}
@@ -1173,7 +1208,9 @@ export function OperationTraceability({ operationId }: Props) {
                         Ver evidencia fotográfica
                       </a>
                     )}
-                    {report.status === 'PENDING' && (
+                    {report.status === 'PENDING' &&
+                      (!report.concept?.billingUnit ||
+                        report.concept.billingUnit === 'FIXED') && (
                       <Button
                         type="button"
                         variant="secondary"
@@ -1514,6 +1551,31 @@ export function OperationTraceability({ operationId }: Props) {
                               : ''}
                           </small>
                         )}
+                        {(surcharge.billingUnit ??
+                          surcharge.surcharge?.billingUnit) !== 'FIXED' &&
+                          surcharge.startedAt && (
+                            <LiveSurchargeTimer
+                              billingUnit={
+                                surcharge.billingUnit ??
+                                surcharge.surcharge?.billingUnit ??
+                                'HOURS'
+                              }
+                              startedAt={surcharge.startedAt}
+                              endedAt={surcharge.endedAt}
+                              isTimerActive={surcharge.isTimerActive === true}
+                              unitPrice={Number(surcharge.appliedPrice)}
+                              costPrice={Number(surcharge.costPrice ?? 0)}
+                              source="TORRE"
+                              onStop={
+                                surcharge.isTimerActive
+                                  ? () =>
+                                      void stopOperationSurchargeTimer(
+                                        surcharge.id,
+                                      )
+                                  : undefined
+                              }
+                            />
+                          )}
                         {Number(surcharge.costPrice) > 0 && (
                           <small>
                             Costo proveedor: ${' '}
@@ -1836,7 +1898,13 @@ export function OperationTraceability({ operationId }: Props) {
             <TruckLoader variant="compact" message="Cargando historial de la operación..." />
           ) : (
             <OperationTimeline 
-              events={timelineEvents} 
+              events={timelineEvents.map((event) => ({
+                ...event,
+                description: formatTraceabilityDescription(
+                  event.description,
+                  currentOperation,
+                ),
+              }))}
               onViewImage={(url: string) => setSelectedImage(url)} 
             />
           )}

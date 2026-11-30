@@ -51,6 +51,46 @@ export function PendingDriverExtraReports({
   const [isExpanded, setIsExpanded] = useState(false);
   const [isPatioCharge, setIsPatioCharge] = useState(false);
   const [patioLocationId, setPatioLocationId] = useState<number | null>(null);
+  const [keepTimerRunning, setKeepTimerRunning] = useState(true);
+  const [now, setNow] = useState(() => Date.now());
+  const [endedAtValue, setEndedAtValue] = useState('');
+  const selectedConcept = surcharges.find(
+    (concept) => concept.code === conceptId,
+  );
+  const billingUnit =
+    selectedConcept?.billingUnit ??
+    selectedReport?.concept?.billingUnit ??
+    'FIXED';
+  const startedAt = selectedReport
+    ? new Date(selectedReport.createdAt)
+    : new Date(now);
+  const requestedEndTime = endedAtValue
+    ? new Date(endedAtValue).getTime()
+    : now;
+  const elapsedMilliseconds = Math.max(
+    0,
+    (keepTimerRunning ? now : requestedEndTime) - startedAt.getTime(),
+  );
+  const elapsedUnits =
+    billingUnit === 'HOURS'
+      ? Math.max(1, Math.ceil(elapsedMilliseconds / 3_600_000))
+      : billingUnit === 'DAYS'
+        ? Math.max(1, Math.ceil(elapsedMilliseconds / 86_400_000))
+        : 1;
+  const estimatedTotal = Number(amount || 0) * elapsedUnits;
+  const estimatedCost = Number(cost || 0) * elapsedUnits;
+  const unitLabel =
+    billingUnit === 'HOURS'
+      ? 'hora'
+      : billingUnit === 'DAYS'
+        ? 'día'
+        : 'unidad';
+
+  useEffect(() => {
+    if (!selectedReport) return;
+    const timerId = window.setInterval(() => setNow(Date.now()), 1000);
+    return () => window.clearInterval(timerId);
+  }, [selectedReport]);
 
   const openReport = (report: DriverExtraReport) => {
     setSelectedReport(report);
@@ -62,6 +102,24 @@ export function PendingDriverExtraReports({
     );
     setAmount('');
     setCost('0');
+    const reportBillingUnit =
+      surcharges.find(
+        (concept) =>
+          concept.code ===
+          (report.concept?.code ??
+            report.novedad?.metadata?.conceptId ??
+            report.conceptCode),
+      )?.billingUnit ??
+      report.concept?.billingUnit ??
+      'FIXED';
+    setKeepTimerRunning(reportBillingUnit !== 'FIXED');
+    const reportNow = Date.now();
+    setNow(reportNow);
+    const localNow = new Date(reportNow);
+    localNow.setMinutes(
+      localNow.getMinutes() - localNow.getTimezoneOffset(),
+    );
+    setEndedAtValue(localNow.toISOString().slice(0, 16));
     setIsPatioCharge(false);
     setPatioLocationId(null);
   };
@@ -127,6 +185,14 @@ export function PendingDriverExtraReports({
         conceptId,
         amount: parsedAmount,
         cost: parsedCost,
+        startedAt: selectedReport.createdAt,
+        ...((billingUnit === 'FIXED' || !keepTimerRunning)
+          ? {
+              endedAt: endedAtValue
+                ? new Date(endedAtValue).toISOString()
+                : new Date().toISOString(),
+            }
+          : { keepTimerRunning: true }),
         isPatioCharge,
         ...(isPatioCharge && patioLocationId !== null
           ? { patioLocationId }
@@ -283,6 +349,26 @@ export function PendingDriverExtraReports({
               {selectedReport.durationHours != null && (
                 <p>Duración reportada: {selectedReport.durationHours} horas</p>
               )}
+              <p>
+                Reportado:{' '}
+                {new Date(selectedReport.createdAt).toLocaleString('es-CO', {
+                  day: '2-digit',
+                  month: '2-digit',
+                  year: 'numeric',
+                  hour: '2-digit',
+                  minute: '2-digit',
+                })}
+              </p>
+              <p>
+                Modalidad:{' '}
+                {billingUnit === 'HOURS'
+                  ? 'Por Horas'
+                  : billingUnit === 'DAYS'
+                    ? 'Por Días'
+                    : 'Fijo'}
+                {billingUnit !== 'FIXED' &&
+                  ` · ${elapsedUnits} ${unitLabel}${elapsedUnits === 1 ? '' : 's'} transcurrido${elapsedUnits === 1 ? '' : 's'}`}
+              </p>
               {selectedReport.operation.containerNumber && (
                 <p>Contenedor: {selectedReport.operation.containerNumber}</p>
               )}
@@ -327,7 +413,7 @@ export function PendingDriverExtraReports({
               </select>
             </label>
             <label style={{ display: 'grid', gap: 6 }}>
-              Cobro al cliente (COP)
+              {`Cobro al cliente por ${unitLabel} (COP)`}
               <input
                 required
                 type="number"
@@ -338,7 +424,7 @@ export function PendingDriverExtraReports({
               />
             </label>
             <label style={{ display: 'grid', gap: 6 }}>
-              Costo (COP)
+              {`Costo por ${unitLabel} (COP)`}
               <input
                 required
                 type="number"
@@ -348,6 +434,46 @@ export function PendingDriverExtraReports({
                 onChange={(event) => setCost(event.target.value)}
               />
             </label>
+            {billingUnit !== 'FIXED' && (
+              <div style={{ display: 'grid', gap: 8 }}>
+                <label style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                  <input
+                    type="checkbox"
+                    checked={keepTimerRunning}
+                    onChange={(event) => {
+                      const isRunning = event.target.checked;
+                      setKeepTimerRunning(isRunning);
+                      if (!isRunning) {
+                        const localNow = new Date();
+                        localNow.setMinutes(
+                          localNow.getMinutes() -
+                            localNow.getTimezoneOffset(),
+                        );
+                        setEndedAtValue(localNow.toISOString().slice(0, 16));
+                      }
+                    }}
+                  />
+                  Mantener reloj corriendo hasta el cierre o detención manual
+                </label>
+                {!keepTimerRunning && (
+                  <label style={{ display: 'grid', gap: 6 }}>
+                    Hora de fin
+                    <input
+                      type="datetime-local"
+                      value={endedAtValue}
+                      onChange={(event) => setEndedAtValue(event.target.value)}
+                    />
+                  </label>
+                )}
+                <p style={{ margin: 0 }}>
+                  {keepTimerRunning ? 'Acumulado parcial' : 'Cobro liquidado'}:{' '}
+                  {elapsedUnits} {unitLabel}
+                  {elapsedUnits === 1 ? '' : 's'} · Venta estimada: $
+                  {estimatedTotal.toLocaleString('es-CO')} · Costo estimado: $
+                  {estimatedCost.toLocaleString('es-CO')}
+                </p>
+              </div>
+            )}
             {surcharges.length === 0 && (
               <p role="alert">
                 No hay conceptos de recargo configurados. Crea uno en Tarifas

@@ -3,7 +3,10 @@ import { ColumnDef } from '@/types/table';
 import { Operation } from '@/types/operation-types';
 import styles from '../../operations.module.css';
 import { StatusBadge } from '@/components/atoms/badge.tsx/badge';
-import { formatLocationLabel } from '@/utils/location';
+import {
+  formatDriverTripLocation,
+  formatLocationLabel,
+} from '@/utils/location';
 import {
   Calendar,
   Truck,
@@ -41,6 +44,7 @@ export const getOperationsColumns = (
   canDeleteOperation: boolean,
   isDeletingOperation: boolean,
   isAnalyst = false,
+  onStopSurchargeTimer?: (operationId: number, surchargeId: number) => void,
 ): ColumnDef<Operation>[] => {
   return [
     {
@@ -338,9 +342,43 @@ export const getOperationsColumns = (
                 }}
               >
                 <strong>{surcharge.surcharge?.name || surcharge.surchargeCode}</strong>
+                {(surcharge.billingUnit ??
+                  surcharge.surcharge?.billingUnit) !== 'FIXED' && (
+                  <span>
+                    {surcharge.quantity}{' '}
+                    {surcharge.billingUnit === 'DAYS' ||
+                    surcharge.surcharge?.billingUnit === 'DAYS'
+                      ? 'días'
+                      : 'horas'}
+                    {surcharge.isTimerActive && (
+                      <strong style={{ color: '#1d4ed8' }}> · En curso</strong>
+                    )}
+                  </span>
+                )}
                 <span>Venta: ${Number(surcharge.totalPrice).toLocaleString('es-CO')}</span>
                 {Number(surcharge.costPrice) > 0 && (
                   <span style={{ color: '#b91c1c' }}>Costo: ${Number(surcharge.costPrice).toLocaleString('es-CO')}</span>
+                )}
+                {surcharge.isTimerActive && onStopSurchargeTimer && (
+                  <button
+                    type="button"
+                    onClick={(event) => {
+                      event.stopPropagation();
+                      onStopSurchargeTimer(row.id, surcharge.id);
+                    }}
+                    style={{
+                      width: 'fit-content',
+                      border: '1px solid #bfdbfe',
+                      borderRadius: 6,
+                      padding: '2px 6px',
+                      background: '#eff6ff',
+                      color: '#1d4ed8',
+                      cursor: 'pointer',
+                      fontSize: '0.7rem',
+                    }}
+                  >
+                    Detener reloj
+                  </button>
                 )}
               </div>
             ))}
@@ -470,7 +508,7 @@ export const getOperationsColumns = (
 
             {row.status === 'EN_CURSO' && row.estadoViaje && (
               <span
-                title="Último reporte del conductor"
+                title={formatDriverTripLocation(row)}
                 style={{
                   fontSize: '0.65rem',
                   color: '#475569',
@@ -481,11 +519,10 @@ export const getOperationsColumns = (
                   display: 'inline-flex',
                   alignItems: 'center',
                   gap: '4px',
-                  fontWeight: 600,
-                  textTransform: 'capitalize'
+                  fontWeight: 600
                 }}
               >
-                📍 {row.estadoViaje.replace(/_/g, ' ').toLowerCase()}
+                📍 {formatDriverTripLocation(row)}
               </span>
             )}
           </div>

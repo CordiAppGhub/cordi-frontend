@@ -8,6 +8,7 @@ import {
   OperationSurcharge,
   QuoteResponse,
   SurchargeCatalog,
+  SurchargeBillingUnit,
   AffiliationTariff,
 } from "@/types/tariff-ypes";
 import type { VehicleAffiliation } from "@/types/tariff-ypes";
@@ -19,6 +20,7 @@ export interface CreateSurchargeCatalogInput {
   description?: string;
   applicableTo?: string;
   basePrice?: number;
+  billingUnit?: SurchargeBillingUnit;
 }
 
 export interface CreateAffiliationTariffInput {
@@ -39,6 +41,8 @@ export interface ApplySurchargeInput {
   observations?: string;
   isPatioCharge?: boolean;
   patioLocationId?: number;
+  startedAt?: string;
+  endedAt?: string;
 }
 
 export type UpdateOperationSurchargeInput = Partial<
@@ -51,6 +55,8 @@ export type UpdateOperationSurchargeInput = Partial<
     | 'observations'
     | 'isPatioCharge'
     | 'patioLocationId'
+    | 'startedAt'
+    | 'endedAt'
   >
 >;
 

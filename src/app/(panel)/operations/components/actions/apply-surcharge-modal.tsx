@@ -44,6 +44,9 @@ export const ApplySurchargeModal: React.FC<ApplySurchargeModalProps> = ({
   };
 
   const formFields: FormField[] = useMemo(() => {
+    const getSelectedUnit = (formData: Record<string, FormFieldValue>) =>
+      surcharges.find((item) => item.code === formData.surchargeCode)
+        ?.billingUnit ?? 'FIXED';
     const surchargeOptions = (surcharges || []).map(s => ({
       value: s.code,
       label: s.name,
@@ -64,11 +67,43 @@ export const ApplySurchargeModal: React.FC<ApplySurchargeModalProps> = ({
         ],
         disabled: operationQuery.isLoading || !availableNovedades?.length,
       },
-      { name: 'quantity', label: 'Cantidad (Ej: Días o Eventos)', type: 'number', placeholder: '1' },
-      { name: 'unitPrice', label: 'Cobro al cliente por unidad ($)', type: 'number', placeholder: 'Ej: 150000' },
-      { name: 'costPrice', label: operationQuery.data?.isContainerized === true
-        ? 'Costo (patio/proveedor) por unidad ($)'
-        : 'Costo del proveedor por unidad ($)', type: 'number', placeholder: 'Ej: 80000 (0 si no aplica)' },
+      {
+        name: 'quantity',
+        label: 'Cantidad',
+        type: 'number',
+        placeholder: '1',
+        visible: (formData) => getSelectedUnit(formData) === 'FIXED',
+      },
+      {
+        name: 'unitPrice',
+        label: (formData) => {
+          const unit = getSelectedUnit(formData);
+          return unit === 'HOURS'
+            ? 'Cobro al cliente por hora ($)'
+            : unit === 'DAYS'
+              ? 'Cobro al cliente por día ($)'
+              : 'Cobro al cliente por unidad ($)';
+        },
+        type: 'number',
+        placeholder: 'Ej: 150000',
+        helperText: (formData) =>
+          getSelectedUnit(formData) === 'FIXED'
+            ? 'El valor se multiplica por la cantidad indicada.'
+            : 'El reloj comenzará al aplicar el recargo y se liquidará al detenerlo o cerrar la operación.',
+      },
+      {
+        name: 'costPrice',
+        label: (formData) => {
+          const unit = getSelectedUnit(formData);
+          const interval =
+            unit === 'HOURS' ? 'por hora' : unit === 'DAYS' ? 'por día' : 'por unidad';
+          return operationQuery.data?.isContainerized === true
+            ? `Costo (patio/proveedor) ${interval} ($)`
+            : `Costo del proveedor ${interval} ($)`;
+        },
+        type: 'number',
+        placeholder: 'Ej: 80000 (0 si no aplica)',
+      },
       { name: 'observations', label: 'Observaciones (Opcional)', type: 'text', placeholder: 'Motivo del cobro extra' },
     ];
   }, [
@@ -98,17 +133,22 @@ export const ApplySurchargeModal: React.FC<ApplySurchargeModalProps> = ({
 
     setIsSubmitting(true);
     try {
+      const selectedSurcharge = surcharges.find(
+        (item) => item.code === formData.surchargeCode,
+      );
+      const isTimed = selectedSurcharge?.billingUnit !== 'FIXED';
       await tariffService.applySurchargeToOperation({
         operationId,
         ...(formData.novedadId
           ? { novedadId: Number(formData.novedadId) }
           : {}),
         surchargeCode: String(formData.surchargeCode),
-        quantity: Number(formData.quantity) || 1,
+        quantity: isTimed ? 1 : Number(formData.quantity) || 1,
         unitPrice,
         costPrice: Number(formData.costPrice) || 0,
         observations: formData.observations ? String(formData.observations) : undefined,
         isPatioCharge,
+        ...(isTimed ? { startedAt: new Date().toISOString() } : {}),
         ...(isPatioCharge && patioLocationId !== null
           ? { patioLocationId }
           : {}),

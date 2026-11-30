@@ -119,6 +119,10 @@ export interface OperationSurcharge {
   costPrice?: number;
   quantity: number;
   totalPrice: number;
+  billingUnit?: "FIXED" | "HOURS" | "DAYS";
+  startedAt?: string | Date | null;
+  endedAt?: string | Date | null;
+  isTimerActive?: boolean;
   isPatioCharge?: boolean;
   observations?: string;
   createdAt?: string | Date;
@@ -136,6 +140,7 @@ export interface OperationSurcharge {
     name: string;
     description?: string;
     applicableTo?: string;
+    billingUnit?: "FIXED" | "HOURS" | "DAYS";
     basePrice: number;
   };
 }
@@ -329,10 +334,15 @@ export interface Operation {
       code: string;
       name: string;
       applicableTo?: string | null;
+      billingUnit?: "FIXED" | "HOURS" | "DAYS";
     } | null;
     description?: string;
     evidenceUrl?: string | null;
     createdAt?: string;
+    startedAt?: string;
+    endedAt?: string | null;
+    elapsedUnits?: number | null;
+    elapsedMinutes?: number | null;
     driver?: { id: number; name: string | null; cedula?: string | null };
     novedad?: { metadata: NovedadHistorial["metadata"] };
   }>;
