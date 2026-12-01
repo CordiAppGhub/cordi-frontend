@@ -17,7 +17,7 @@ import { StatusBadge } from '@/components/atoms/badge.tsx/badge';
 import { Button } from '@/components/atoms/button/button';
 import { OperationTimeline } from '../timeline/operation-timeline';
 import { EvidenceViewer, ImageViewer } from '@/components/organisms/evidence-viewer/evidence-viewer';
-import { FileText, Activity, AlertTriangle, MapPin, Clock, Truck, Check, CheckCircle2, XCircle, RotateCcw, FileCheck, Download } from 'lucide-react'; 
+import { FileText, Activity, AlertTriangle, MapPin, Clock, Truck, Check, CheckCircle2, XCircle, RotateCcw, FileCheck, Download, DollarSign } from 'lucide-react'; 
 import { TruckLoader } from '@/components/TruckLoader';
 import { ContainerStatusLabels } from '@/constants/enum-mapping-types';
 import { closeDocumentally, reviewEvidence, operationService } from '@/services/operation.service';
@@ -30,6 +30,7 @@ import { LiveSurchargeTimer } from './live-surcharge-timer';
 import { InspectionResult } from './inspection-result';
 import { useAuthStore } from '@/store/use-auth.store';
 import { PendingDriverExtraReports } from '../actions/pending-driver-extra-reports';
+import { OperationFinancePanel } from './operation-finance-panel';
 import {
   formatEvidenceStageLabel,
   formatEvidenceTypeLabel,
@@ -109,7 +110,9 @@ export function OperationTraceability({ operationId }: Props) {
   const role = useAuthStore((state) => state.user?.role);
   const [displayedOperationId, setDisplayedOperationId] =
     useState(operationId);
-  const [activeTab, setActiveTab] = useState<'details' | 'timeline' | 'evidences'>('details');
+  const [activeTab, setActiveTab] = useState<
+    'details' | 'timeline' | 'evidences' | 'finance'
+  >('details');
   const [isReviewing, setIsReviewing] = useState<number | null>(null);
   const [isClosingDocumentally, setIsClosingDocumentally] = useState(false);
   const [isDownloadingPdf, setIsDownloadingPdf] = useState(false);
@@ -844,6 +847,19 @@ export function OperationTraceability({ operationId }: Props) {
           <FileCheck size={16} />
           Soportes y Evidencias ({evidencesCount})
         </button>
+
+        {/* <button
+          onClick={() => setActiveTab('finance')}
+          style={{
+            display: 'flex', alignItems: 'center', gap: '8px', padding: '8px 16px',
+            borderRadius: '8px', border: 'none', fontWeight: 700, fontSize: '0.85rem', cursor: 'pointer',
+            backgroundColor: activeTab === 'finance' ? '#2563eb' : '#f1f5f9',
+            color: activeTab === 'finance' ? '#ffffff' : '#64748b', transition: 'all 0.2s',
+          }}
+        >
+          <DollarSign size={16} />
+          Finanzas y Liquidación
+        </button> */}
       </div>
 
       {/* 🚀 VISTA 1: FICHA TÉCNICA (Con la estructura mejorada) */}
@@ -1500,6 +1516,7 @@ export function OperationTraceability({ operationId }: Props) {
             </div>
           </section>
 
+          {role === 'ADMIN' && (
           <section className={styles.detailSection}>
             <h3 className={styles.sectionTitle}>
               <Activity size={18} color="#64748b" /> Liquidación Financiera
@@ -1657,6 +1674,7 @@ export function OperationTraceability({ operationId }: Props) {
               </strong>
             </div>
           </section>
+          )}
 
           {/* DOCUMENTOS */}
           <div>
@@ -2069,6 +2087,13 @@ export function OperationTraceability({ operationId }: Props) {
       )}
 
       {/* MODAL / VISOR DE IMÁGENES */}
+      {activeTab === 'finance' && (
+        <OperationFinancePanel
+          key={displayedOperationId}
+          operation={currentOperation}
+        />
+      )}
+
       {selectedImage && (
         <ImageViewer images={[selectedImage]} index={0} label="Evidencia del historial" onClose={() => setSelectedImage(null)} onIndexChange={() => {}} />
       )}

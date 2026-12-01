@@ -54,6 +54,7 @@ interface OperationData {
   id: number;
   type?: string;
   isAnticipada?: boolean;
+  isImportToFloor?: boolean;
   isContainerized?: boolean;
   cargoType?: string | null;
   tipoCarga?: string | null;
@@ -1258,15 +1259,15 @@ const IMPORT_TO_YARD_STEPS: WorkflowStep[] = [
 
 const IMPORT_FLOOR_CLOSE_STEP: WorkflowStep = {
   id: "impo-floor-close",
-  travelState: "EN_CLIENTE",
-  label: "SUBIR SOPORTE Y CERRAR TRAMO EN CLIENTE",
+  travelState: "LLEGADA_DESTINO",
+  label: "CERRAR TRAMO EN PATIO CORDITRANS",
   nextState: "FINALIZADO",
   action: "close",
   requiresContainerStatus: ["EN_PISO"],
-  stopOrder: 1,
+  stopOrder: 2,
   stopMilestone: "COMPLETE",
   instruction:
-    "El contenedor quedó en piso. Adjunta el soporte del cierre físico; su devolución se programa en una operación hija.",
+    "El contenedor vacío quedó en Patio CORDITRANS. Confirma la bajada a piso para liberar el vehículo y conductor.",
 };
 
 const IMPORT_TO_FLOOR_STEPS: WorkflowStep[] = [
@@ -1279,6 +1280,34 @@ const IMPORT_TO_FLOOR_STEPS: WorkflowStep[] = [
         "impo-close",
       ].includes(step.id),
   ),
+  {
+    id: "impo-to-floor-yard",
+    travelState: "EN_CLIENTE",
+    label: "INICIAR VIAJE AL PATIO CORDITRANS",
+    nextState: "EN_RUTA_DESTINO",
+    action: "update",
+    stopOrder: 1,
+    stopMilestone: "DEPARTURE",
+  },
+  {
+    id: "impo-arrive-floor-yard",
+    travelState: "EN_RUTA_DESTINO",
+    label: "REPORTAR LLEGADA A PATIO CORDITRANS",
+    nextState: "LLEGADA_DESTINO",
+    action: "update",
+    stopOrder: 2,
+    stopMilestone: "ARRIVAL",
+  },
+  {
+    id: "impo-floor-photos",
+    travelState: "LLEGADA_DESTINO",
+    label: "INSPECCIÓN FOTOGRÁFICA DEL VACÍO (4 LADOS)",
+    action: "container-status",
+    containerStatus: "EN_PISO",
+    requiresEvidence: CONTAINER_SIDE_PHOTO_EVIDENCE_TYPES,
+    stopOrder: 2,
+    stopMilestone: "COMPLETE",
+  },
   IMPORT_FLOOR_CLOSE_STEP,
 ];
 
@@ -1674,6 +1703,12 @@ export function OperationWorkflow({
   const firstContainerStop = operation.stops?.find(
     (stop) => stop.stopOrder === 0 && stop.stopType === "CARGUE",
   );
+  const importFloorPhotoStage =
+    operation.isImportToFloor === true &&
+    currentState === "LLEGADA_DESTINO";
+  const importFloorContainerStop = operation.stops?.find(
+    (stop) => stop.stopOrder === 2 && stop.stopType === "DESCARGUE",
+  );
   const isExportEmptyYardPhotoStage =
     operation.isContainerized === true &&
     isExportWorkflow &&
@@ -1684,9 +1719,12 @@ export function OperationWorkflow({
     (currentState === "EN_PUERTO" ||
       currentState === "EN_PUERTO_CARGADO") &&
     operation.containerStatus === "CARGADO_AL_TRAILER";
-  const containerPhotoStop =
-    firstContainerStop &&
-    (isExportEmptyYardPhotoStage || isImportPortExitPhotoStage)
+  const containerPhotoStop = importFloorPhotoStage
+    ? importFloorContainerStop?.status !== "COMPLETADA"
+      ? importFloorContainerStop
+      : undefined
+    : firstContainerStop &&
+        (isExportEmptyYardPhotoStage || isImportPortExitPhotoStage)
       ? firstContainerStop
       : undefined;
   const requiredContainerAction =

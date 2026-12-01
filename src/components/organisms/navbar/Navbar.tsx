@@ -20,6 +20,8 @@ import {
   AlertTriangle,
   Clock3,
   X,
+  Warehouse,
+  CircleDollarSign,
 } from 'lucide-react';
 import { showToast } from '@/utils/alerts';
 import { dashboardService, OperationAlert } from '@/services/dashboard.service';
@@ -154,6 +156,8 @@ export const Navbar: React.FC = () => {
     { path: '/pending-manifest', label: 'Sin Manifiesto', icon: <FileCheck2 size={16} /> },
     { path: '/programacion', label: 'Solicitudes de flota', icon: <Truck size={16} /> },
     { path: '/fleet-status', label: 'Estado de Flota', icon: <MapPin size={16} /> },
+    { path: '/yard-inventory', label: 'Inventario de Patio', icon: <Warehouse size={16} /> },
+    // { path: '/finance', label: 'Finanzas', icon: <CircleDollarSign size={16} /> },
     { path: '/fleet', label: 'Flota', icon: <Truck size={16} /> },
     { path: '/fleet/asignaciones', label: 'Vínculo Vehículo–Conductor', icon: <Truck size={16} /> },
     { path: '/locations', label: 'Ubicaciones', icon: <MapPin size={16} /> },
@@ -163,10 +167,19 @@ export const Navbar: React.FC = () => {
   ];
 
   const tabs = rawTabs.filter((item) => {
+    if (item.path === '/finance') {
+      return userRole === 'ADMIN';
+    }
+    if (item.path === '/tariff') {
+      return userRole === 'ADMIN';
+    }
     if (item.path === '/pending-manifest') {
       return ['ADMIN', 'JEFE_DE_FLOTA', 'ANALISTA'].includes(userRole ?? '');
     }
     if (item.path === '/fleet-status') {
+      return ['ADMIN', 'JEFE_DE_FLOTA', 'ANALISTA'].includes(userRole ?? '');
+    }
+    if (item.path === '/yard-inventory') {
       return ['ADMIN', 'JEFE_DE_FLOTA', 'ANALISTA'].includes(userRole ?? '');
     }
     if (item.path === '/user') {

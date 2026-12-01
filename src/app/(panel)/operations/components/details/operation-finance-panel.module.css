@@ -1,0 +1,308 @@
+.panel {
+  display: grid;
+  gap: 18px;
+}
+
+.kpiGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
+  gap: 10px;
+}
+
+.kpi {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid #dbe5f0;
+  border-radius: 10px;
+  background: #fff;
+}
+
+.kpi span {
+  color: #64748b;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.kpi strong {
+  color: #0f172a;
+  font-size: 1rem;
+  overflow-wrap: anywhere;
+}
+
+.section {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+  padding: 18px;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.section h3 {
+  margin: 0;
+  color: #0f172a;
+  font-size: 1rem;
+}
+
+.sectionHeading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.sectionHeading p,
+.muted {
+  margin: 5px 0 0;
+  color: #64748b;
+  font-size: 0.8rem;
+}
+
+.error {
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid #fecaca;
+  border-radius: 8px;
+  background: #fef2f2;
+  color: #991b1b;
+  font-size: 0.82rem;
+}
+
+.tableWrap {
+  overflow-x: auto;
+  width: 100%;
+}
+
+.table {
+  width: 100%;
+  min-width: 720px;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 0.8rem;
+}
+
+.table th,
+.table td {
+  padding: 10px 9px;
+  border-bottom: 1px solid #e2e8f0;
+  vertical-align: top;
+}
+
+.table th {
+  color: #475569;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+}
+
+.table td strong,
+.table td small {
+  display: block;
+}
+
+.table td small {
+  margin-top: 4px;
+  color: #64748b;
+  font-size: 0.72rem;
+}
+
+.status {
+  display: inline-flex;
+  padding: 4px 8px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.pendiente {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.aprobado {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.anulado {
+  background: #e2e8f0;
+  color: #475569;
+}
+
+.receiptLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: #1d4ed8;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.receiptLink:hover {
+  text-decoration: underline;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.form label,
+.settlementControls label,
+.billingForm label {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  color: #334155;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.form input:not([type='checkbox']),
+.form select,
+.settlementControls select,
+.settlementControls input,
+.billingForm select,
+.billingForm input {
+  width: 100%;
+  min-width: 0;
+  min-height: 38px;
+  padding: 8px 10px;
+  border: 1px solid #cbd5e1;
+  border-radius: 7px;
+  background: #fff;
+  color: #0f172a;
+  font: inherit;
+}
+
+.wideField {
+  grid-column: 1 / -1;
+}
+
+.checkField {
+  display: flex !important;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  justify-content: start;
+  gap: 8px !important;
+}
+
+.checkField input {
+  margin: 0;
+  accent-color: #2563eb;
+}
+
+.checkGroup {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  grid-column: 1 / -1;
+}
+
+.formActions {
+  display: flex;
+  justify-content: flex-end;
+  grid-column: 1 / -1;
+}
+
+.notice {
+  margin: 0;
+  color: #92400e;
+  font-size: 0.8rem;
+}
+
+.settlementAmount {
+  color: #0f172a;
+  font-size: 1rem;
+  white-space: nowrap;
+}
+
+.settlementControls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+}
+
+.settlementControls label {
+  min-width: 180px;
+  flex: 1;
+}
+
+.copyGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+  gap: 8px;
+}
+
+.copyItem {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 5px 8px;
+  padding: 10px;
+  border: 1px solid #dbe5f0;
+  border-radius: 8px;
+  background: #f8fafc;
+  color: #334155;
+  cursor: pointer;
+  text-align: left;
+}
+
+.copyItem:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.copyItem span {
+  grid-column: 1;
+  color: #64748b;
+  font-size: 0.7rem;
+}
+
+.copyItem strong {
+  grid-column: 1;
+  overflow-wrap: anywhere;
+  font-size: 0.8rem;
+}
+
+.copyItem svg {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+}
+
+.billingForm {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  align-items: end;
+}
+
+@media (max-width: 620px) {
+  .form,
+  .billingForm {
+    grid-template-columns: 1fr;
+  }
+
+  .wideField,
+  .checkGroup,
+  .formActions {
+    grid-column: auto;
+  }
+
+  .section {
+    padding: 14px;
+  }
+}

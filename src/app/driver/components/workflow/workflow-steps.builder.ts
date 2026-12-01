@@ -17,6 +17,7 @@ export type WorkflowFamily =
 export interface WorkflowBuilderOperation {
   type?: string;
   isAnticipada?: boolean;
+  isImportToFloor?: boolean;
   isContainerized?: boolean;
   cargoType?: string | null;
   tipoCarga?: string | null;
@@ -63,11 +64,13 @@ export function getWorkflowFamily(
         return "PENDING_RETURN";
       }
       if (operation.isAmparado) {
-        return operation.containerStatus === "EN_PISO"
+        return operation.isImportToFloor ||
+          operation.containerStatus === "EN_PISO"
           ? "AMPARADO_IMPORT_FLOOR"
           : "AMPARADO_IMPORT";
       }
-      return operation.containerStatus === "EN_PISO"
+      return operation.isImportToFloor ||
+        operation.containerStatus === "EN_PISO"
         ? "IMPORT_TO_FLOOR"
         : "IMPORT_TO_YARD";
     case "EXPORTACION":

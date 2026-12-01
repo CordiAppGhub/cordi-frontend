@@ -44,6 +44,7 @@ import {
 import { getUserFriendlyErrorMessage } from "@/utils/api-error";
 import { showToast } from "@/utils/alerts";
 import { getOperationRouteNames } from "@/utils/operation-route";
+import { useAuthStore } from "@/store/use-auth.store";
 import styles from "./operation-dispatch-drawer.module.css";
 
 interface OperationDispatchDrawerProps {
@@ -319,6 +320,7 @@ export function OperationDispatchDrawer({
   onAssigned,
   onFleetSelected,
 }: OperationDispatchDrawerProps) {
+  const isAdmin = useAuthStore((state) => state.user?.role === "ADMIN");
   const queryClient = useQueryClient();
   const operationQuery = useQuery({
     queryKey: ["operation", initialOperation?.id],
@@ -359,6 +361,7 @@ export function OperationDispatchDrawer({
         requiresTrailer: operation?.cargoVehicleType?.requiresTrailer ?? false,
         trailerAxles: operation?.cargoVehicleType?.trailerAxles ?? null,
         requiredTrailerType: operation?.requiredTrailerType ?? null,
+        requireFreight: isAdmin,
       }),
     [
       operation?.cargoVehicleType?.requiresTrailer,
@@ -366,6 +369,7 @@ export function OperationDispatchDrawer({
       operation?.cargoVehicleType?.trailerAxles,
       operation?.isContainerized,
       operation?.requiredTrailerType,
+      isAdmin,
     ],
   );
 
@@ -716,7 +720,9 @@ export function OperationDispatchDrawer({
       driverName: values.driverName.trim(),
       driverCedula: values.driverCedula.trim(),
       driverPhone: values.driverPhone.replace(/\D/g, ""),
-      agreedFreight: Number(values.agreedFreight),
+      ...(isAdmin && values.agreedFreight
+        ? { agreedFreight: Number(values.agreedFreight) }
+        : {}),
     };
     try {
       await externalFleetMutation.mutateAsync({
@@ -1349,21 +1355,23 @@ export function OperationDispatchDrawer({
                       )}
                     />
                   </FormField>
-                  <FormField
-                    label="Flete acordado (COP)"
-                    error={externalForm.formState.errors.agreedFreight?.message}
-                  >
-                    <input
-                      type="number"
-                      min="1"
-                      step="1"
-                      inputMode="decimal"
-                      {...externalForm.register("agreedFreight")}
-                      aria-invalid={Boolean(
-                        externalForm.formState.errors.agreedFreight,
-                      )}
-                    />
-                  </FormField>
+                  {isAdmin && (
+                    <FormField
+                      label="Flete acordado (COP)"
+                      error={externalForm.formState.errors.agreedFreight?.message}
+                    >
+                      <input
+                        type="number"
+                        min="1"
+                        step="1"
+                        inputMode="decimal"
+                        {...externalForm.register("agreedFreight")}
+                        aria-invalid={Boolean(
+                          externalForm.formState.errors.agreedFreight,
+                        )}
+                      />
+                    </FormField>
+                  )}
                 </div>
                 <div className={styles.formFooter}>
                   <Button

@@ -1,0 +1,257 @@
+.page {
+  display: grid;
+  gap: 20px;
+  max-width: 1500px;
+  margin: 0 auto;
+  padding: 28px clamp(16px, 3vw, 36px);
+}
+
+.header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.header h1 {
+  margin: 2px 0 6px;
+  color: #0f172a;
+  font-size: clamp(1.5rem, 3vw, 2rem);
+}
+
+.header p {
+  margin: 0;
+  color: #64748b;
+}
+
+.eyebrow {
+  color: #2563eb !important;
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.filterForm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.filterForm label {
+  display: grid;
+  gap: 5px;
+  min-width: 130px;
+  color: #475569;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.filterForm input,
+.filterForm select,
+.invoiceForm input,
+.invoiceForm select {
+  min-height: 36px;
+  padding: 7px 9px;
+  border: 1px solid #cbd5e1;
+  border-radius: 7px;
+  background: #fff;
+  color: #0f172a;
+  font: inherit;
+}
+
+.kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 12px;
+}
+
+.kpi {
+  display: grid;
+  gap: 8px;
+  min-height: 86px;
+  align-content: center;
+  padding: 16px 18px;
+  border: 1px solid #dbe5f0;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 2px 5px rgb(15 23 42 / 4%);
+}
+
+.kpi span {
+  color: #64748b;
+  font-size: 0.77rem;
+  font-weight: 700;
+}
+
+.kpi strong {
+  color: #0f172a;
+  font-size: 1.25rem;
+}
+
+.tabs {
+  display: flex;
+  gap: 8px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #cbd5e1;
+}
+
+.tabs button {
+  padding: 10px 14px;
+  border: 0;
+  border-radius: 8px 8px 0 0;
+  background: #f1f5f9;
+  color: #475569;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 750;
+  cursor: pointer;
+}
+
+.tabs .activeTab {
+  background: #2563eb;
+  color: #fff;
+}
+
+.card {
+  min-width: 0;
+  padding: 20px;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.cardHeading {
+  margin-bottom: 16px;
+}
+
+.cardHeading h2 {
+  margin: 0;
+  color: #0f172a;
+  font-size: 1.05rem;
+}
+
+.cardHeading p {
+  margin: 5px 0 0;
+  color: #64748b;
+  font-size: 0.8rem;
+}
+
+.tableWrap {
+  overflow-x: auto;
+  width: 100%;
+}
+
+.table {
+  width: 100%;
+  min-width: 760px;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 0.82rem;
+}
+
+.table th,
+.table td {
+  padding: 12px 10px;
+  border-bottom: 1px solid #e2e8f0;
+  vertical-align: middle;
+}
+
+.table th {
+  color: #475569;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.table td strong,
+.table td small {
+  display: block;
+}
+
+.table td small {
+  margin-top: 4px;
+  color: #64748b;
+  font-size: 0.74rem;
+}
+
+.invoiceForm {
+  display: grid;
+  grid-template-columns: minmax(130px, 0.7fr) minmax(100px, 1fr) minmax(100px, 1fr) auto;
+  gap: 6px;
+}
+
+.empty,
+.loading {
+  padding: 24px;
+  color: #64748b;
+  text-align: center;
+}
+
+.error {
+  margin: 0;
+  padding: 12px 14px;
+  border: 1px solid #fecaca;
+  border-radius: 8px;
+  background: #fef2f2;
+  color: #991b1b;
+}
+
+.printSheet {
+  display: none;
+}
+
+@media (max-width: 900px) {
+  .invoiceForm {
+    grid-template-columns: repeat(2, minmax(120px, 1fr));
+  }
+}
+
+@media print {
+  .screenOnly {
+    display: none !important;
+  }
+
+  .page {
+    display: block;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .printSheet {
+    display: block;
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 40px;
+    color: #0f172a;
+    font-family: Arial, sans-serif;
+  }
+
+  .printSheet h1 {
+    margin: 8px 0;
+    font-size: 2rem;
+  }
+
+  .printSheet dl {
+    display: grid;
+    gap: 0;
+    margin-top: 32px;
+  }
+
+  .printSheet dl div {
+    display: flex;
+    justify-content: space-between;
+    padding: 14px 0;
+    border-bottom: 1px solid #cbd5e1;
+  }
+
+  .printSheet dt,
+  .printSheet dd {
+    margin: 0;
+  }
+}

@@ -1,0 +1,177 @@
+.page {
+  display: grid;
+  gap: 28px;
+  padding: 28px;
+  color: var(--color-text, #172033);
+}
+
+.pageHeader,
+.sectionHeader,
+.cardHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.pageHeader h1,
+.sectionHeader h2,
+.cardHeader h3 {
+  margin: 0;
+}
+
+.pageHeader p {
+  margin: 6px 0 0;
+  color: var(--color-text-muted, #667085);
+}
+
+.eyebrow {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.section {
+  display: grid;
+  gap: 16px;
+}
+
+.sectionHeader span,
+.statusBadge,
+.purposeBadge {
+  border-radius: 999px;
+  padding: 5px 10px;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.sectionHeader span {
+  background: #e9eef5;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 16px;
+}
+
+.card {
+  display: grid;
+  gap: 18px;
+  padding: 18px;
+  border: 1px solid #e4e7ec;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 4px 14px rgb(16 24 40 / 5%);
+}
+
+.cardHeader h3 {
+  margin-top: 9px;
+}
+
+.exportBadge {
+  color: #175cd3;
+  background: #eff8ff;
+}
+
+.importBadge {
+  color: #93370d;
+  background: #fff6ed;
+}
+
+.statusBadge {
+  color: #027a48;
+  background: #ecfdf3;
+}
+
+.details {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+}
+
+.details div {
+  display: grid;
+  grid-template-columns: 105px 1fr;
+  gap: 8px;
+}
+
+.details dt {
+  color: #667085;
+}
+
+.details dd {
+  margin: 0;
+}
+
+.cost {
+  color: #475467;
+  font-size: 0.88rem;
+}
+
+.gallery {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.gallery a,
+.gallery img {
+  display: block;
+  width: 100%;
+  height: 76px;
+  border-radius: 7px;
+}
+
+.gallery img {
+  object-fit: cover;
+}
+
+.dispatch {
+  display: grid;
+  gap: 8px;
+}
+
+.dispatch label {
+  font-weight: 600;
+}
+
+.dispatch select {
+  min-height: 40px;
+  padding: 7px 10px;
+  border: 1px solid #d0d5dd;
+  border-radius: 8px;
+  background: #fff;
+}
+
+.dispatch button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.note,
+.empty {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0;
+  color: #667085;
+  font-size: 0.88rem;
+}
+
+@media (max-width: 640px) {
+  .page {
+    padding: 18px 14px;
+  }
+
+  .pageHeader {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .grid {
+    grid-template-columns: 1fr;
+  }
+}

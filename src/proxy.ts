@@ -155,6 +155,12 @@ export function proxy(request: NextRequest) {
 
   if (hasValidSession) {
     if (
+      (pathname === '/tariff' || pathname.startsWith('/tariff/')) &&
+      userRole !== 'ADMIN'
+    ) {
+      return NextResponse.redirect(new URL('/dashboard', request.url));
+    }
+    if (
       pathname === '/fleet-status' &&
       !['ADMIN', 'JEFE_DE_FLOTA', 'ANALISTA'].includes(userRole ?? '')
     ) {

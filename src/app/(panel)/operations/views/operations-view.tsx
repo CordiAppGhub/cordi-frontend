@@ -475,15 +475,9 @@ export function OperationsView() {
           showToast.error(error, 'No se pudo detener el reloj del recargo.');
         });
     },
-  ).filter((column) =>
-    [
-      'numeroPedido',
-      'type',
-      'tipoCarga',
-      'scheduledAt',
-      'vehicle',
-      'origen',
-      'lugarDescargue',
+  ).filter((column) => {
+    const columnId = String(column.id);
+    const adminOnlyFinancialColumns = [
       'fleteACobrar',
       'fleteAPagar',
       'patioCosto',
@@ -492,12 +486,28 @@ export function OperationsView() {
       'totalCobrosExtras',
       'totalFacturacion',
       'rentabilidad',
+    ];
+    if (
+      user?.role !== 'ADMIN' &&
+      adminOnlyFinancialColumns.includes(columnId)
+    ) {
+      return false;
+    }
+    return [
+      'numeroPedido',
+      'type',
+      'tipoCarga',
+      'scheduledAt',
+      'vehicle',
+      'origen',
+      'lugarDescargue',
+      ...adminOnlyFinancialColumns,
       'status',
       'acciones',
     ].includes(
-      String(column.id),
-    ),
-  );
+      columnId,
+    );
+  });
 
   const clientColumns = getClientColumns();
 

@@ -58,11 +58,7 @@ export const externalFleetDispatchSchema = z.object({
       },
       'Ingresa un teléfono válido.',
     ),
-  agreedFreight: z
-    .string()
-    .trim()
-    .regex(/^\d+(\.\d{1,2})?$/, 'Ingresa un valor numérico válido.')
-    .refine((value) => Number(value) > 0, 'El flete debe ser mayor que cero.'),
+  agreedFreight: z.string().optional(),
 });
 
 export const createExternalFleetDispatchSchema = (requirements: {
@@ -70,8 +66,19 @@ export const createExternalFleetDispatchSchema = (requirements: {
   requiresTrailer: boolean;
   trailerAxles: number | null;
   requiredTrailerType: TrailerType | null;
+  requireFreight?: boolean;
 }) =>
   externalFleetDispatchSchema.superRefine((values, context) => {
+    if (requirements.requireFreight) {
+      const freight = values.agreedFreight?.trim() ?? '';
+      if (!/^\d+(\.\d{1,2})?$/.test(freight) || Number(freight) <= 0) {
+        context.addIssue({
+          code: 'custom',
+          path: ['agreedFreight'],
+          message: 'Ingresa un flete mayor que cero.',
+        });
+      }
+    }
     if (
       requirements.requiredTrailerType &&
       !values.trailerPlate.trim()

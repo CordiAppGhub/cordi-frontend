@@ -34,6 +34,7 @@ import {
 } from "@/types/vehicles";
 import { operationOptions } from "@/app/constants/operation.constants";
 import { formatAppointmentLocationLabel } from "@/utils/appointment-label";
+import { useAuthStore } from "@/store/use-auth.store";
 
 const containerSizeValues: ContainerType[] = [
   "DRY_20",
@@ -149,6 +150,7 @@ export const useOperationForm = (
   onCreatedForDispatch?: (operation: Operation) => void,
 ) => {
   const queryClient = useQueryClient();
+  const isAdmin = useAuthStore((state) => state.user?.role === "ADMIN");
   const { updateOperation, createOperation, isLoadingOperations } =
     useTrafico();
   const { clients } = useClients();
@@ -201,6 +203,12 @@ export const useOperationForm = (
       operationBase?.type === "IMPORTACION"
       ? (operationBase?.requiresInspection ?? false)
       : false,
+    isImportToFloor:
+      operationHasContainerData && operationBase?.type === "IMPORTACION"
+        ? operationBase.isImportToFloor === true
+        : false,
+    patioId: operationBase?.patioId ? String(operationBase.patioId) : "",
+    comodatoDate: formatDateForForm(operationBase?.comodatoDate),
     destinoTemporalId: "",
     depositoDevolucionId: operationHasContainerData
       ? String(operationBase?.depositoDevolucionId ?? "")
@@ -504,6 +512,9 @@ export const useOperationForm = (
         destinoCustomAddressEnabled: false,
         destinoCustomAddress: "",
         requiresInspection: false,
+        isImportToFloor: false,
+        patioId: "",
+        comodatoDate: "",
         relatedOperationId: "",
         containerNumber: "",
         fechaRetiro: "",
@@ -541,6 +552,12 @@ export const useOperationForm = (
         operationBase.type === "IMPORTACION"
         ? (operationBase.requiresInspection ?? false)
         : false,
+      isImportToFloor:
+        operationBase.isContainerized === true &&
+        operationBase.type === "IMPORTACION" &&
+        operationBase.isImportToFloor === true,
+      patioId: operationBase.patioId ? String(operationBase.patioId) : "",
+      comodatoDate: formatDateForForm(operationBase.comodatoDate),
       clientId: operationBase.client?.id || operationBase.clientId,
       isAnticipada:
         operationBase.isContainerized === true
@@ -881,6 +898,37 @@ export const useOperationForm = (
           formData.type === "IMPORTACION" &&
           formData.isContainerized === true,
       },
+      {
+        name: "isImportToFloor",
+        label: "Bajada a piso en Patio CORDITRANS",
+        type: "checkbox",
+        disabled: isEdit,
+        visible: (formData) =>
+          formData.type === "IMPORTACION" &&
+          formData.isContainerized === true,
+      },
+      {
+        name: "patioId",
+        label: "Patio CORDITRANS *",
+        type: "select",
+        options: locations
+          .filter((location) => location.isOwnYard)
+          .map((location) => ({
+            value: location.id,
+            label: location.name,
+          })),
+        visible: (formData) =>
+          formData.type === "IMPORTACION" &&
+          formData.isContainerized === true &&
+          formData.isImportToFloor === true,
+      },
+      {
+        ...dateTimeField("comodatoDate", "Fecha y hora de cita del comodato *"),
+        visible: (formData) =>
+          formData.type === "IMPORTACION" &&
+          formData.isContainerized === true &&
+          formData.isImportToFloor === true,
+      },
     ];
 
     if (isExport) {
@@ -930,8 +978,7 @@ export const useOperationForm = (
                 label: "Destino temporal del vacío *",
                 type: "select" as const,
                 options: [
-                  { value: "PATIO_PROPIO", label: "Patio Propio" },
-                  { value: "BODEGA_CLIENTE", label: "Bodega Cliente" },
+                  { value: "PATIO_PROPIO", label: "Patio CORDITRANS" },
                 ],
                 visible: (formData: Record<string, FormFieldValue>) =>
                   formData.isContainerized === true &&
@@ -946,19 +993,10 @@ export const useOperationForm = (
                 options: (formData: Record<string, FormFieldValue>) => {
                   const destinationType = formData.destinoTemporalTipo;
                   return locations
-                    .filter((location) =>
-                      destinationType === "PATIO_PROPIO"
-                        ? location.isOwnYard
-                        : destinationType === "BODEGA_CLIENTE"
-                          ? Boolean(
-                              clientId &&
-                              location.clients?.some(
-                                (relation) =>
-                                  relation.clientId === clientId &&
-                                  relation.isDepot,
-                              ),
-                            )
-                          : false,
+                    .filter(
+                      (location) =>
+                        destinationType === "PATIO_PROPIO" &&
+                        location.isOwnYard,
                     )
                     .map((location) => ({
                       value: location.id,
@@ -1206,12 +1244,12 @@ export const useOperationForm = (
         generalFields.push(dateTimeField("fechaRetiro", "Fecha de retiro"));
       }
       generalFields.push(
-        {
-          name: "diasLibresDocumental",
-          label: "Días libres documentales",
-          type: "number",
-          placeholder: "Opcional",
-        },
+        // {
+        //   name: "diasLibresDocumental",
+        //   label: "Días libres documentales",
+        //   type: "number",
+        //   placeholder: "Opcional",
+        // },
         dateTimeField(
           "fechaLimiteDocumental",
           "Fecha Límite Documental",
@@ -1575,11 +1613,15 @@ export const useOperationForm = (
     const liquidacionFields: FormField[] =
       currentType && !isDevolucion
         ? [
-            {
-              name: "fleteACobrarManual",
-              label: "Flete a cobrar manual (Opcional)",
-              type: "number",
-            },
+            ...(isAdmin
+              ? [
+                  {
+                    name: "fleteACobrarManual",
+                    label: "Flete a cobrar manual (Opcional)",
+                    type: "number" as const,
+                  },
+                ]
+              : []),
             {
               name: "buscarTarifa",
               label: "",
@@ -1620,6 +1662,7 @@ export const useOperationForm = (
     return { generalFields, cargaFields, liquidacionFields };
   }, [
     currentType,
+    isAdmin,
     cargoFormat,
     isEdit,
     operationBase,
@@ -2058,29 +2101,38 @@ export const useOperationForm = (
     ) {
       localErrors.routeScope = "Selecciona el alcance de ruta.";
     }
+    if (
+      isImport &&
+      isContainerized &&
+      formData.isImportToFloor === true
+    ) {
+      const selectedPatio = locations.find(
+        (location) => location.id === Number(formData.patioId),
+      );
+      if (!selectedPatio?.isOwnYard) {
+        localErrors.patioId = "Selecciona un Patio CORDITRANS propio.";
+      }
+      const comodatoDate = new Date(String(formData.comodatoDate ?? ""));
+      if (
+        !formData.comodatoDate ||
+        !Number.isFinite(comodatoDate.getTime())
+      ) {
+        localErrors.comodatoDate =
+          "Indica la fecha y hora de la cita del comodato.";
+      }
+    }
     if (isContainerized && isExport && isAnticipada && !isEdit) {
       const destinationType = formData.destinoTemporalTipo;
-      if (
-        destinationType !== "PATIO_PROPIO" &&
-        destinationType !== "BODEGA_CLIENTE"
-      ) {
+      if (destinationType !== "PATIO_PROPIO") {
         localErrors.destinoTemporalTipo =
-          "Selecciona Patio Propio o Bodega Cliente.";
+          "Selecciona Patio CORDITRANS.";
       }
       const selectedTemporaryLocation = locations.find(
         (location) => location.id === Number(formData.destinoTemporalId),
       );
       const selectedLocationMatchesType =
-        destinationType === "PATIO_PROPIO"
-          ? selectedTemporaryLocation?.isOwnYard === true
-          : destinationType === "BODEGA_CLIENTE"
-            ? Boolean(
-                selectedTemporaryLocation?.clients?.some(
-                  (relation) =>
-                    relation.clientId === clientId && relation.isDepot,
-                ),
-              )
-            : false;
+        destinationType === "PATIO_PROPIO" &&
+        selectedTemporaryLocation?.isOwnYard === true;
       if (!formData.destinoTemporalId || !selectedLocationMatchesType) {
         localErrors.destinoTemporalId =
           "Selecciona una ubicación válida para el destino temporal elegido.";
@@ -2182,6 +2234,18 @@ export const useOperationForm = (
         isContainerized &&
         formData.type === "IMPORTACION" &&
         Boolean(formData.requiresInspection);
+      payload.isImportToFloor =
+        isContainerized &&
+        formData.type === "IMPORTACION" &&
+        formData.isImportToFloor === true;
+      payload.patioId =
+        payload.isImportToFloor && formData.patioId
+          ? Number(formData.patioId)
+          : null;
+      payload.comodatoDate =
+        payload.isImportToFloor && formData.comodatoDate
+          ? new Date(String(formData.comodatoDate)).toISOString()
+          : null;
       if (
         isSubmittingDevolucion &&
         String(formData.relatedOperationId ?? "").trim()
@@ -2271,17 +2335,19 @@ export const useOperationForm = (
       payload.documentoTransporte = String(formData.documentoTransporte);
     if (formData.observaciones)
       payload.observaciones = String(formData.observaciones);
-    if (
-      formData.fleteACobrarManual !== undefined &&
-      formData.fleteACobrarManual !== "" &&
-      formData.fleteACobrarManual !== null
-    ) {
-      payload.fleteACobrarManual = Number(formData.fleteACobrarManual);
-      payload.fleteACobrar = null;
-    } else {
-      payload.fleteACobrarManual = null;
-      if (suggestedPrice !== null) {
-        payload.fleteACobrar = Number(suggestedPrice);
+    if (isAdmin) {
+      if (
+        formData.fleteACobrarManual !== undefined &&
+        formData.fleteACobrarManual !== "" &&
+        formData.fleteACobrarManual !== null
+      ) {
+        payload.fleteACobrarManual = Number(formData.fleteACobrarManual);
+        payload.fleteACobrar = null;
+      } else {
+        payload.fleteACobrarManual = null;
+        if (suggestedPrice !== null) {
+          payload.fleteACobrar = Number(suggestedPrice);
+        }
       }
     }
 

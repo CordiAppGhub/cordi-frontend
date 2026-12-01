@@ -190,6 +190,8 @@ export interface Operation {
     eventType?: string;
   }>;
   isAnticipada?: boolean;
+  isImportToFloor?: boolean;
+  comodatoDate?: string | null;
   requiresInspection?: boolean;
   inspectionStatus?: "APROBADO" | "RECHAZADO_MAL_ESTADO" | null;
   shippingLineId?: number | null;
@@ -389,6 +391,21 @@ export interface Operation {
   fleteAPagar?: number | null;
   agreedFreight?: number | null;
   retencionFlotaPorcentaje?: number | null;
+  driverSettlementStatus?:
+    | "SIN_LIQUIDAR"
+    | "LISTO_PARA_LIQUIDAR"
+    | "LIQUIDADO"
+    | "PAGADO";
+  driverSettlementAmount?: number | string | null;
+  driverSettlementPaidAt?: string | null;
+  driverSettlementReceiptUrl?: string | null;
+  clientBillingStatus?:
+    | "PENDIENTE_FACTURAR"
+    | "PREFACTURADO"
+    | "FACTURADO"
+    | "COBRADO";
+  syscomInvoiceNumber?: string | null;
+  syscomRemesaNumber?: string | null;
   patioId?: number | null;
   patioCosto?: number | null;
   patioCobro?: number | null;

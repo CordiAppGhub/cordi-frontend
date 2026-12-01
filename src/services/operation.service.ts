@@ -12,6 +12,7 @@ import type {
 } from "@/types/vehicles";
 import type { ContainerType } from "@/types/tariff-ypes";
 import type { CargoStatus, OperationContainerStatus } from "@/types/driver-portal.types";
+import type { YardInventoryEntry } from "@/types/yard-types";
 
 export async function correctContainerState(
   id: number,
@@ -435,7 +436,7 @@ export type UpdateOperationPayload = Partial<{
   trailerId: string | null;
   fleteACobrar: number | null;
   fleteACobrarManual: number | null;
-  agreedFreight: number;
+  agreedFreight: number | null;
   containerNumber: string | null;
   containerSize: string | null;
   containerType?: string | null;
@@ -478,7 +479,7 @@ export interface AssignExternalResourcesPayload {
   driverName: string;
   driverCedula: string;
   driverPhone: string;
-  agreedFreight: number;
+  agreedFreight?: number;
 }
 
 export interface ExternalEvidenceOcrResult {
@@ -515,6 +516,24 @@ export interface ExternalEvidenceUploads {
 // SERVICIO PRINCIPAL UNIFICADO
 // ==========================================
 export const operationService = {
+  getYardInventory: async (): Promise<YardInventoryEntry[]> => {
+    const response = await api.get<YardInventoryEntry[]>(
+      "/operations/yard-inventory",
+    );
+    return response.data;
+  },
+
+  dispatchYardContainer: async (
+    yardContainerId: number,
+    vehicleId: number,
+  ): Promise<Operation> => {
+    const response = await api.post<Operation>(
+      `/operations/yard-inventory/${yardContainerId}/dispatch`,
+      { vehicleId },
+    );
+    return response.data;
+  },
+
   downloadOperationsImportTemplate: async (): Promise<Blob> => {
     const response = await api.get<Blob>(
       "/operations/import-excel/template",
